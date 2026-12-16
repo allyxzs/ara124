@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Testes
+        run: |
+          chmod +x bin/ara124
+          go vet ./...
+          go test ./... -count=1
+          ./bin/ara124 --version
+      - name: Demonstração determinística
+        run: ./bin/ara124 demo
+      - name: Comando principal no exemplo
+        run: ./bin/ara124 calcular exemplo/equacao.json
+      - name: Gráfico determinístico
+        run: |
+          ./bin/ara124 grafico /tmp/ara124-grafico.svg
+          diff assets/grafico.svg /tmp/ara124-grafico.svg
